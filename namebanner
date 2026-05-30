@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Closest Friend — Name Banner</title>
+  <style>
+    :root{
+      --bg:#0b1220; --fg:#e6e9ef; --muted:#a0a8b7;
+      --grad: linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6,#f59e0b);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; display:grid; place-items:center; gap:16px; padding:32px; background:
+        radial-gradient(800px 500px at 10% 0%, rgba(167,139,250,.08), transparent),
+        radial-gradient(700px 600px at 100% 20%, rgba(34,211,238,.08), transparent),
+        var(--bg); color:var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    .card{
+      width:min(900px, 92vw); border:1px solid rgba(230,233,239,.08); border-radius:24px; padding:28px; 
+      background:rgba(10,14,24,.65); box-shadow:0 10px 40px rgba(0,0,0,.35);
+      text-align:center;
+    }
+    .tag{display:inline-flex; align-items:center; gap:8px; font-size:.9rem; color:var(--muted); opacity:.9}
+    .dot{width:8px; height:8px; border-radius:999px; background:#22d3ee; box-shadow:0 0 12px #22d3ee}
+
+    h1{
+      margin:14px 0 6px; font-size:clamp(40px, 8vw, 96px); line-height:1.02; font-weight:900; letter-spacing:.5px;
+      background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    p{margin:0; color:var(--muted)}
+
+    .controls{display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap}
+    input[type="text"]{
+      width:min(420px, 80vw); padding:12px 14px; border-radius:14px; border:1px solid rgba(230,233,239,.12);
+      background:rgba(255,255,255,.05); color:var(--fg); font-size:16px; outline:none;
+    }
+    button{
+      padding:12px 16px; border-radius:14px; border:1px solid rgba(230,233,239,.12); background:rgba(255,255,255,.06);
+      color:var(--fg); font-weight:700; cursor:pointer; transition:transform .06s ease, background .2s ease;
+    }
+    button:hover{ transform:translateY(-1px) }
+
+    /* confetti */
+    canvas{ position:fixed; inset:0; pointer-events:none }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="card">
+    <span class="tag"><span class="dot"></span> closest friend</span>
+    <h1 id="name">{{FRIEND_NAME}}</h1>
+    <p id="subtitle">you are loved beyond words</p>
+
+    <div class="controls" aria-label="Change the displayed name">
+      <input id="nameInput" type="text" placeholder="Type your friend's name…" />
+      <button id="showBtn">Show Name</button>
+      <button id="partyBtn">Celebrate 🎉</button>
+    </div>
+  </div>
+
+  <script>
+    // === 1) QUICK EDIT: set a default friend name here ===
+    const DEFAULT_FRIEND_NAME = "Your Bestie"; // ← change this!
+
+    const nameEl = document.getElementById('name');
+    const inputEl = document.getElementById('nameInput');
+    const showBtn = document.getElementById('showBtn');
+    const partyBtn = document.getElementById('partyBtn');
+
+    // set initial name
+    nameEl.textContent = DEFAULT_FRIEND_NAME;
+
+    showBtn.addEventListener('click', () => {
+      const val = inputEl.value.trim();
+      if(val){ nameEl.textContent = val; sprinkle(); }
+    });
+    inputEl.addEventListener('keydown', e => { if(e.key === 'Enter') showBtn.click(); });
+
+    // simple confetti
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let W, H; const pieces = []; const colors = ['#22d3ee','#a78bfa','#f472b6','#f59e0b'];
+    function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+    addEventListener('resize', resize); resize();
+
+    function sprinkle(){
+      for(let i=0;i<150;i++){
+        pieces.push({
+          x: Math.random()*W,
+          y: -20 - Math.random()*H*0.4,
+          s: 4+Math.random()*6,
+          r: Math.random()*360,
+          v: 1+Math.random()*3,
+          c: colors[(Math.random()*colors.length)|0]
+        });
+      }
+    }
+    let raf; function tick(){
+      ctx.clearRect(0,0,W,H);
+      for(const p of pieces){
+        p.y += p.v; p.r += p.v*2; p.x += Math.sin(p.y*0.02)*0.6; // wobble
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r * Math.PI/180);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s); ctx.restore();
+      }
+      // cull off-screen
+      for(let i=pieces.length-1;i>=0;i--){ if(pieces[i].y > H+40) pieces.splice(i,1); }
+      raf = requestAnimationFrame(tick);
+    }
+    tick();
+
+    partyBtn.addEventListener('click', sprinkle);
+  </script>
+</body>
+</html>
